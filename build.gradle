@@ -19,6 +19,25 @@ ext {
     TIMESTAMP = (new Date()).format('yyyyMMdd.HHmmss')
     PATH_BUILD = file('build').absolutePath
     UPDATING = project.hasProperty('updating') || project.hasProperty('updateing') // I suck at spelling
+
+    // ECJ (Eclipse compiler for Java) — testJdks also compiles the decompiled source with this so a
+    // javac/ECJ divergence is caught here. Resolved once at the root and shared by every subproject.
+    // Override with -PecjVersion=<v> and/or -PecjMinJava=<n>. ECJ 3.46+ is a Java 17+ artifact, so
+    // its compiles only run under toolchain JDKs >= ECJ_MIN_JAVA (the --release is still java_target).
+    ECJ_VERSION = project.findProperty('ecjVersion') ?: '3.46.0'
+    ECJ_MIN_JAVA = (project.findProperty('ecjMinJava') ?: 17) as int
+}
+
+configurations {
+    ecj
+}
+
+dependencies {
+    ecj "org.eclipse.jdt:ecj:${ECJ_VERSION}"
+}
+
+repositories {
+    mavenCentral()
 }
 
 logger.lifecycle('Timestamp: ' + TIMESTAMP)
@@ -436,6 +455,7 @@ subprojects {
             rootZip duplicatesFile
             target projectSharedApplyPatches.target
             patches projectSharedApplyPatches.patches
+            ignoreWhitespace = false
         }
         task renameSourcesShared(type: RenameSources, dependsOn: [projectSharedApplyPatches, makeObfToIntermediate, downloadClientMappings]) {
             input = projectSharedApplyPatches.target
@@ -536,6 +556,7 @@ subprojects {
             }
             target new File(project_dir, 'src/main/java')
             patches patches_dir
+            ignoreWhitespace = false
         }
         projectMakeAll.dependsOn child.makePatches
         
@@ -625,6 +646,28 @@ subprojects {
             testApiSide.dependsOn(tstApi)
             */
         }
+        
+        // Single ECJ (Eclipse compiler for Java) task per side: compile the decompiled source
+        // with ECJ 3.46 running on Java 17, targeting this version's java_target.
+        def ecjTestPath = project.file(PATH_CACHED_VERSION + 'test/ecj/')
+        def ecjSourceDir = child.renameSources.input
+        def ecjSharedDir = MERGE_PATCHES ? renameSourcesShared.input : null
+        def ecjClean = task "testCompile${child.Name}EcjClean"(type: Delete) {
+            delete new File(ecjTestPath, 'classes')
+        }
+        def ecjJava = Math.max(17, JAVA_TARGET) // ECJ needs >= 17; must also be >= target for API availability
+        def tstCompileEcj = task "testCompile${child.Name}Ecj"(type: EcjCompile, dependsOn: [child.apply, ecjClean]) {
+            classpath = rootProject.configurations.ecj
+            javaLauncher = javaToolchains.launcherFor {
+                languageVersion = JavaLanguageVersion.of(ecjJava)
+            }
+            sourceDirs = [ecjSourceDir] + (ecjSharedDir != null ? [ecjSharedDir] : [])
+            destinationDirectory = new File(ecjTestPath, 'classes')
+            release = JAVA_TARGET
+            encoding = ENCODING
+            classpathFile = child.libraries.dest
+        }
+        testCompileSide.dependsOn(tstCompileEcj)
     }
 
     task generateConfiguration(type: SingleFileOutput) {
