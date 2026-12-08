@@ -1,0 +1,20 @@
+--- a/net/minecraft/client/OptionInstance.java
++++ b/net/minecraft/client/OptionInstance.java
+@@ -220,7 +220,7 @@
+         }
+ 
+         static <T> OptionInstance.ButtonFactory<T> textCycleButton(final OptionInstance.CycleableValueSet<T> valueSet) {
+-            return (instance, tooltip, options, x, y, width, onValueChanged) -> CycleButton.builder(instance.toString, instance::get)
++            return (instance, tooltip, options, x, y, width, onValueChanged) -> CycleButton.builder(instance.toString, (Supplier<T>)instance::get)
+                 .withValues(valueSet.valueListSupplier())
+                 .withTooltip(tooltip)
+                 .create(x, y, width, 20, instance.caption, (var3x, value) -> {
+@@ -234,7 +234,7 @@
+             final OptionInstance.CycleableValueSet<T> valueSet, final Function<T, ScaledWidgetSprites> iconProvider
+         ) {
+             return (instance, tooltip, options, x, y, width, onValueChanged) -> SpriteIconCycleButton.builder(
+-                    instance.caption, instance.toString, instance::get
++                    instance.caption, instance.toString, (Supplier<T>)instance::get
+                 )
+                 .withValues(valueSet.valueListSupplier())
+                 .sprite(iconProvider)

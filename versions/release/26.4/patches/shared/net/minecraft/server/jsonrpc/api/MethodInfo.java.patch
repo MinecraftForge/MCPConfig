@@ -1,0 +1,20 @@
+--- a/net/minecraft/server/jsonrpc/api/MethodInfo.java
++++ b/net/minecraft/server/jsonrpc/api/MethodInfo.java
+@@ -29,7 +29,7 @@
+         return RecordCodecBuilder.mapCodec(
+             i -> i.group(
+                     Codec.STRING.fieldOf("description").forGetter(MethodInfo::description),
+-                    paramsTypedCodec().fieldOf("params").forGetter(MethodInfo::params),
++                    MethodInfo.<Params>paramsTypedCodec().fieldOf("params").forGetter(MethodInfo::params),
+                     ResultInfo.<Result>typedCodec().optionalFieldOf("result").forGetter(MethodInfo::result)
+                 )
+                 .apply(i, MethodInfo::new)
+@@ -41,7 +41,7 @@
+     }
+ 
+     public record Named<Params, Result>(Identifier name, MethodInfo<Params, Result> contents) {
+-        public static final Codec<MethodInfo.Named<?, ?>> CODEC = typedCodec();
++        public static final Codec<MethodInfo.Named<?, ?>> CODEC = (Codec)typedCodec();
+ 
+         public static <Params, Result> Codec<MethodInfo.Named<Params, Result>> typedCodec() {
+             return RecordCodecBuilder.create(

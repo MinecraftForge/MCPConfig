@@ -1,0 +1,150 @@
+--- a/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
++++ b/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
+@@ -599,102 +599,31 @@
+         if (renderPass.anyUniformDirty) {
+             renderPass.anyUniformDirty = false;
+ 
+-            label149:
+             for (int i = 0; i < renderPass.dirtyUniforms.size(); i++) {
+                 if (renderPass.dirtyUniforms.getBoolean(i)) {
+                     renderPass.dirtyUniforms.set(i, false);
+                     Uniform dirtyUniform = glProgram.getUniform(i);
+                     if (dirtyUniform != null) {
+-                        Uniform var5 = dirtyUniform;
+-                        byte var6 = 0;
+-
+-                        while (true) {
+-                            switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+-                                case 0:
+-                                    Uniform.Ubo var7 = (Uniform.Ubo)var5;
+-                                    Uniform.Ubo var49 = var7;
+-
+-                                    try {
+-                                        var50 = var49.blockBinding();
+-                                    } catch (Throwable var19) {
+-                                        throw new MatchException(var19.toString(), var19);
+-                                    }
+-
+-                                    int var27 = var50;
++                        {
++                            switch (dirtyUniform) {
++                                case Uniform.Ubo(int blockBinding):
+                                     if (true) {
+-                                        int blockBinding = var27;
+                                         GpuBufferSlice var28 = (GpuBufferSlice)renderPass.uniforms.get(i);
+                                         GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)var28.buffer()).handle(), var28.offset(), var28.length());
+-                                        continue label149;
+                                     }
+-
+-                                    var6 = 1;
+                                     break;
+-                                case 1:
+-                                    Uniform.Utb bufferView = (Uniform.Utb)var5;
+-                                    Uniform.Utb var42 = bufferView;
+-
+-                                    try {
+-                                        var42.stateManager();
+-                                    } catch (Throwable var25) {
+-                                        throw new MatchException(var25.toString(), var25);
+-                                    }
+-
+-                                    var42 = bufferView;
+-
+-                                    try {
+-                                        var44 = var42.samplerIndex();
+-                                    } catch (Throwable var24) {
+-                                        throw new MatchException(var24.toString(), var24);
+-                                    }
+-
+-                                    int var29 = var44;
++                                case Uniform.Utb(_, int samplerIndex, GpuFormat format, int texture):
+                                     if (true) {
+-                                        int samplerIndex = var29;
+-                                        var42 = bufferView;
+-
+-                                        try {
+-                                            var46 = var42.format();
+-                                        } catch (Throwable var23) {
+-                                            throw new MatchException(var23.toString(), var23);
+-                                        }
+-
+-                                        GpuFormat var30 = var46;
+-                                        GpuFormat format = var30;
+-                                        var42 = bufferView;
+-
+-                                        try {
+-                                            var48 = var42.texture();
+-                                        } catch (Throwable var22) {
+-                                            throw new MatchException(var22.toString(), var22);
+-                                        }
+-
+-                                        var29 = var48;
+                                         if (true) {
+-                                            int texture = var29;
+                                             this.stateManager._activeTexture(33984 + samplerIndex);
+                                             GL33C.glBindTexture(35882, texture);
+                                             GpuBufferSlice var32 = (GpuBufferSlice)renderPass.uniforms.get(i);
+                                             GL33C.glTexBuffer(35882, GlConst.toGlInternalId(format), ((GlBuffer)var32.buffer()).handle());
+-                                            continue label149;
+                                         }
+                                     }
+-
+-                                    var6 = 2;
+                                     break;
+-                                case 2:
+-                                    Uniform.Sampler bufferView = (Uniform.Sampler)var5;
+-                                    Uniform.Sampler var40 = bufferView;
+-
+-                                    try {
+-                                        var41 = var40.samplerIndex();
+-                                    } catch (Throwable var21) {
+-                                        throw new MatchException(var21.toString(), var21);
+-                                    }
+-
+-                                    int var33 = var41;
++                                case Uniform.Sampler(int samplerIndex):
+                                     if (true) {
+-                                        int samplerIndex = var33;
+                                         TextureViewAndSampler viewAndSampler = (TextureViewAndSampler)renderPass.uniforms.get(i);
+                                         if (viewAndSampler != null) {
+                                             GlTextureView textureView = (GlTextureView)viewAndSampler.view();
+@@ -713,24 +642,10 @@
+                                             GL33C.glTexParameteri(target, 33084, textureView.baseMipLevel());
+                                             GL33C.glTexParameteri(target, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
+                                         }
+-                                        continue label149;
+                                     }
+-
+-                                    var6 = 3;
+                                     break;
+-                                case 3:
+-                                    Uniform.InputAttachment viewAndSampler = (Uniform.InputAttachment)var5;
+-                                    Uniform.InputAttachment var10000 = viewAndSampler;
+-
+-                                    try {
+-                                        var39 = var10000.samplerIndex();
+-                                    } catch (Throwable var20) {
+-                                        throw new MatchException(var20.toString(), var20);
+-                                    }
+-
+-                                    int textureView = var39;
++                                case Uniform.InputAttachment(int samplerIndex):
+                                     if (true) {
+-                                        int samplerIndex = textureView;
+                                         GlTextureView textureViewx = (GlTextureView)renderPass.uniforms.get(i);
+                                         if (textureViewx != null) {
+                                             this.stateManager._activeTexture(33984 + samplerIndex);
+@@ -740,13 +655,8 @@
+                                             GL33C.glTexParameteri(3553, 33084, textureViewx.baseMipLevel());
+                                             GL33C.glTexParameteri(3553, 33085, textureViewx.baseMipLevel() + textureViewx.mipLevels() - 1);
+                                         }
+-                                        continue label149;
+                                     }
+-
+-                                    var6 = 4;
+                                     break;
+-                                default:
+-                                    throw new IllegalArgumentException();
+                             }
+                         }
+                     }
