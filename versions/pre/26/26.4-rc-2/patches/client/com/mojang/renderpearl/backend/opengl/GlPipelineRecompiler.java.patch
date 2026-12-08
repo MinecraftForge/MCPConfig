@@ -1,0 +1,36 @@
+--- a/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
++++ b/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
+@@ -144,7 +144,7 @@
+                 int binding = Spvc.spvc_compiler_get_decoration(compiler, resource.id(), 33);
+                 switch (resourceType) {
+                     case 1:
+-                    case 2:
++                    case 2: {
+                         String blockName = String.format(Locale.ROOT, "_uniform_instance_%02d_%02d", descriptorSet, binding);
+                         if (this.debugMode) {
+                             String existingBlockName = Spvc.spvc_compiler_get_name(compiler, resource.base_type_id());
+@@ -156,6 +156,7 @@
+                         Spvc.spvc_compiler_set_name(compiler, resource.id(), blockName);
+                         Spvc.spvc_compiler_set_name(compiler, resource.base_type_id(), String.format(Locale.ROOT, "_uniform_%02d_%02d", descriptorSet, binding));
+                         break;
++                    }
+                     case 3:
+                     case 4:
+                     case 8:
+@@ -168,7 +169,7 @@
+                     case 11:
+                         Spvc.spvc_compiler_set_name(compiler, resource.id(), String.format(Locale.ROOT, "_uniform_%02d_%02d", descriptorSet, binding));
+                         break;
+-                    case 9:
++                    case 9: {
+                         String blockName = "_push_constants_instance";
+                         if (this.debugMode) {
+                             String existingBlockName = Spvc.spvc_compiler_get_name(compiler, resource.base_type_id());
+@@ -179,6 +180,7 @@
+ 
+                         Spvc.spvc_compiler_set_name(compiler, resource.id(), blockName);
+                         Spvc.spvc_compiler_set_name(compiler, resource.base_type_id(), "_push_constants");
++                    }
+                 }
+             }
+         }

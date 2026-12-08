@@ -1,0 +1,84 @@
+--- a/net/minecraft/network/protocol/game/VecDeltaCodec.java
++++ b/net/minecraft/network/protocol/game/VecDeltaCodec.java
+@@ -1,7 +1,6 @@
+ package net.minecraft.network.protocol.game;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import java.lang.runtime.SwitchBootstraps;
+ import java.util.List;
+ import net.minecraft.world.entity.PositionPath;
+ import net.minecraft.world.entity.PositionStep;
+@@ -42,69 +41,10 @@
+     }
+ 
+     public @Nullable VecDelta tryEncode(final PositionPath position) {
+-        PositionPath var2 = position;
+-        byte var3 = 0;
+-
+-        while (true) {
+-            VecDelta var21;
+-            switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+-                case 0:
+-                    PositionPath.Linear var4 = (PositionPath.Linear)var2;
+-                    PositionPath.Linear var22 = var4;
+-
+-                    try {
+-                        var23 = var22.endPosition();
+-                    } catch (Throwable var11) {
+-                        throw new MatchException(var11.toString(), var11);
+-                    }
+-
+-                    Vec3 var15 = var23;
+-                    Vec3 pos = var15;
+-                    var21 = this.tryEncode(pos);
+-                    break;
+-                case 1:
+-                    PositionPath.Stepped var6 = (PositionPath.Stepped)var2;
+-                    PositionPath.Stepped var10000 = var6;
+-
+-                    try {
+-                        var10000.endPosition();
+-                    } catch (Throwable var14) {
+-                        throw new MatchException(var14.toString(), var14);
+-                    }
+-
+-                    PositionPath.Stepped var17 = var6;
+-
+-                    try {
+-                        var18 = var17.steps();
+-                    } catch (Throwable var13) {
+-                        throw new MatchException(var13.toString(), var13);
+-                    }
+-
+-                    List var9 = var18;
+-                    List<PositionStep> steps = var9;
+-                    PositionPath.Stepped var19 = var6;
+-
+-                    try {
+-                        var20 = var19.startImmediately();
+-                    } catch (Throwable var12) {
+-                        throw new MatchException(var12.toString(), var12);
+-                    }
+-
+-                    boolean var16 = var20;
+-                    if (false) {
+-                        var3 = 2;
+-                        continue;
+-                    }
+-
+-                    boolean startImmediately = var16;
+-                    var21 = VecDelta.Stepped.tryEncode(this, steps, startImmediately);
+-                    break;
+-                default:
+-                    throw new MatchException(null, null);
+-            }
+-
+-            return var21;
+-        }
++        return switch (position) {
++            case PositionPath.Linear(Vec3 pos) -> this.tryEncode(pos);
++            case PositionPath.Stepped(Vec3 _, List<PositionStep> steps, boolean startImmediately) -> VecDelta.Stepped.tryEncode(this, steps, startImmediately);
++        };
+     }
+ 
+     public @Nullable VecDelta tryEncode(final Vec3 pos) {
