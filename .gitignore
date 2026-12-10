@@ -1,6 +1,7 @@
 gradle.properties
 *.diff
 /repo/
+/verify/
 /versions/**/projects/
 /versions/**/natives/
 
