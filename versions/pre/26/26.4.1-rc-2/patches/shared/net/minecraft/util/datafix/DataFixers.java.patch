@@ -1,6 +1,6 @@
 --- a/net/minecraft/util/datafix/DataFixers.java
 +++ b/net/minecraft/util/datafix/DataFixers.java
-@@ -1155,7 +1155,7 @@
+@@ -1156,7 +1156,7 @@
          );
          Schema v3086 = fixerUpper.addSchema(3086, SAME_NAMESPACED);
          fixerUpper.addFixer(
@@ -9,7 +9,7 @@
                  m.defaultReturnValue("minecraft:tabby");
                  m.put(0, "minecraft:tabby");
                  m.put(1, "minecraft:black");
-@@ -1191,7 +1191,7 @@
+@@ -1192,7 +1192,7 @@
          Schema v3087 = fixerUpper.addSchema(3087, SAME_NAMESPACED);
          fixerUpper.addFixer(
              new EntityVariantFix(
