@@ -1,0 +1,20 @@
+--- a/net/minecraft/world/entity/npc/villager/Villager.java
++++ b/net/minecraft/world/entity/npc/villager/Villager.java
+@@ -123,7 +123,7 @@
+     private long lastRestockGameTime = 0L;
+     private int numberOfRestocksToday = 0;
+     private long lastRestockCheckDay;
+-    private static final Brain.Provider<Villager> BRAIN_PROVIDER = Brain.provider(
++    private static final Brain.Provider<Villager> BRAIN_PROVIDER = Brain.<Villager>provider(
+         List.of(
+             SensorType.NEAREST_LIVING_ENTITIES,
+             SensorType.NEAREST_PLAYERS,
+@@ -188,7 +188,7 @@
+ 
+     @Override
+     public Brain<Villager> getBrain() {
+-        return super.getBrain();
++        return (Brain<Villager>)super.getBrain();
+     }
+ 
+     @Override
